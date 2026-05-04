@@ -58,6 +58,35 @@ public class PruebaRestController {
 	        }
 	        return ResponseEntity.status(404).body("Usuario o password incorrectos");
 	    }
+	 
+	 @PostMapping("/login")
+	    public ResponseEntity<?> logout(@RequestBody AuthRequest authRequest, Authentication auth) {
+		  String jwt = null;
+			
+		  /*
+		   * Entrada por Auth Basica: usuario y password en Header Authentication
+		   * auth.getPrincipal(), devuelve un User.
+		   */
+		  System.out.println(auth.getPrincipal());
+		  if (auth != null) {
+				System.out.println(auth);
+				jwt = jwtService.generateToken(auth.getName());
+	        	return ResponseEntity.ok(new AuthResponse(jwt).getToken());
+			}
+			
+		  /*
+		   * Entrada sin header auth básica: username and password en JSON
+		   */
+	        User user =userService.buscarPorUsername(authRequest.getUsername());
+	        System.out.println("Usuario + " + user);
+	        System.out.println("requestbody : " + authRequest);
+	        
+	        if (user != null && passwordEncoder.matches(authRequest.getPassword(), user.getPassword())){
+	        	jwt = jwtService.generateToken(user.getUsername());
+	        	return ResponseEntity.ok(new AuthResponse(jwt).getToken());
+	        }
+	        return ResponseEntity.status(404).body("Usuario o password incorrectos");
+	    }
 /*
 	   
 */
